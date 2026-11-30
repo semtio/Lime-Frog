@@ -108,6 +108,16 @@ def create_app() -> Flask:
             return jsonify({"error": "not found"}), 404
         return send_from_directory(module_dir, filename)
 
+    @app.get("/api/health")
+    def application_health():
+        return jsonify({"service": "dealtalks-lime-frog", "status": "ok"})
+
+    @app.before_request
+    def pause_new_jobs_during_update():
+        marker = os.environ.get("LIME_FROG_MAINTENANCE_FILE")
+        if marker and request.method == "POST" and request.path in ("/api/job", "/api/google-speed/job") and Path(marker).exists():
+            return jsonify({"error": "Идёт обновление LimeFrog. Повторите запуск после завершения."}), 503
+
     # ==================== Auth API ====================
     @app.post("/api/auth/login")
     def auth_login():

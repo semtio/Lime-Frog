@@ -11,8 +11,8 @@ REQUIRED_MODULES = [
     "lxml",
     "psutil",
     "bcrypt",
-    "cryptography",
-    "paramiko",
+    "requests",
+    "openpyxl",
 ]
 
 

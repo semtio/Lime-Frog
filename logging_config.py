@@ -17,7 +17,7 @@ from typing import Optional
 
 # Директория для логов (абсолютный путь от корня проекта)
 PROJECT_ROOT = Path(__file__).resolve().parent
-LOG_DIR = PROJECT_ROOT / "logs"
+LOG_DIR = Path(os.environ.get("LIME_FROG_LOG_DIR", str(PROJECT_ROOT / "logs")))
 APP_LOG_FILE = LOG_DIR / "app.log"
 SEO_JOB_LOG_PATTERN = "seo_*.log"
 
@@ -26,7 +26,7 @@ MAX_JOB_LOG_AGE_DAYS = 14
 MAX_JOB_LOG_COUNT = 100
 
 # Убедиться что директория существует
-LOG_DIR.mkdir(exist_ok=True)
+LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def mask_sensitive_url(url: str) -> str:
