@@ -6,7 +6,7 @@
   const categoryNames = ['performance', 'accessibility', 'best-practices', 'seo'];
   const storageKey = 'seo-pagespeed-settings';
   const keyStorage = 'seo-pagespeed-api-key';
-  function readOptions() {
+  function storedOptions() {
     return {
       api_key: input('api-key').value.trim(),
       concurrency: Number(input('concurrency').value || 5),
@@ -15,18 +15,30 @@
     };
   }
   function save() {
-    const { api_key, ...settings } = readOptions();
+    const { api_key, ...settings } = storedOptions();
+    settings.enabled = input('enabled').checked;
     localStorage.setItem(storageKey, JSON.stringify(settings));
     sessionStorage.setItem(keyStorage, api_key);
   }
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved) {
+      input('enabled').checked = saved.enabled !== false;
       if (saved.concurrency) input('concurrency').value = saved.concurrency;
       if (Array.isArray(saved.strategies)) strategyNames.forEach(name => { input('strategy-' + name).checked = saved.strategies.includes(name); });
       if (Array.isArray(saved.categories)) categoryNames.forEach(name => { input('category-' + name).checked = saved.categories.includes(name); });
     }
   } catch { /* Keep form defaults if old settings are invalid. */ }
+  function readOptions() {
+    const options = storedOptions();
+    if (!input('enabled').checked) { options.strategies = []; options.categories = []; }
+    return options;
+  }
+  function updateEnabled() {
+    input('controls').disabled = !input('enabled').checked;
+  }
+  input('enabled').addEventListener('change', updateEnabled);
+  updateEnabled();
   input('api-key').value = sessionStorage.getItem(keyStorage) || localStorage.getItem('google-speed-api-key') || '';
   document.querySelectorAll('#seo-pagespeed-settings input').forEach(element => element.addEventListener('change', save));
   input('validate-key-btn').addEventListener('click', async () => {
@@ -46,6 +58,8 @@
   window.SeoPageSpeed = { readOptions, save, reset() {
     localStorage.removeItem(storageKey);
     sessionStorage.removeItem(keyStorage);
+    input('enabled').checked = true;
+    updateEnabled();
     input('api-key').value = '';
     input('concurrency').value = '5';
     strategyNames.forEach(name => { input('strategy-' + name).checked = true; });

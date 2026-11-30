@@ -29,8 +29,10 @@
     {% include 'seo_checker/templates/main_checks.html' %}
     {% include 'partials/heading_checks.html' %}
     {% include 'seo_checker/templates/html_structure_checks.html' %}
-    <section class="checks-section" id="seo-pagespeed-settings"><div class="checks-header"><span>Google PageSpeed Insights</span></div><p class="muted">Используется общий список доменов и кнопки Старт / Стоп. Снимите обе стратегии, чтобы выполнить только SEO-проверку.</p>
+    <section class="checks-section" id="seo-pagespeed-settings"><div class="checks-header"><span>Google PageSpeed Insights</span><label class="seo-pagespeed-toggle"><input type="checkbox" id="seo-psi-enabled" checked /> Включить</label></div><p class="muted">Используется общий список доменов и кнопки Старт / Стоп.</p>
+    <fieldset id="seo-psi-controls">
     {% with speed_prefix='seo-psi-' %}{% include 'google_speed/templates/settings.html' %}{% endwith %}
+    </fieldset>
     </section>
 
   </div>
