@@ -10,7 +10,7 @@
     <button class="primary" id="start-btn">Старт</button>
     <button class="danger" id="stop-btn" disabled>Стоп</button>
     <button class="secondary" id="download-btn" disabled>Скачать CSV</button>
-    <button class="secondary" id="download-xlsx-btn" disabled>Скачать XLS</button>
+    <button class="secondary" id="download-xlsx-btn" disabled>Скачать XLSX</button>
     <button class="secondary" id="clear-btn" title="Очистить сохранённые данные">🗑️ Очистить</button>
   </div>
 
@@ -26,6 +26,9 @@
     {% include 'partials/main_checks.html' %}
     {% include 'partials/heading_checks.html' %}
     {% include 'partials/html_structure_checks.html' %}
+    <section class="checks-section" id="seo-pagespeed-settings"><div class="checks-header"><span>Google PageSpeed Insights</span></div><p class="muted">Используется общий список доменов и кнопки Старт / Стоп. Снимите обе стратегии, чтобы выполнить только SEO-проверку.</p>
+    {% with speed_prefix='seo-psi-' %}{% include 'google_speed/templates/settings.html' %}{% endwith %}
+    </section>
   </div>
   </div>
 </div>

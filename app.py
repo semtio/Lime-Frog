@@ -33,6 +33,7 @@ from tabs.seo_checker.exporters import (
     rows_to_xlsx_bytes,
 )
 from tabs.seo_checker.jobs import JobManager
+from tabs.google_speed.integration import PageSpeedOptions
 from tabs.google_speed.jobs import (
     GoogleSpeedJobManager,
     GoogleSpeedRuntime,
@@ -193,7 +194,11 @@ def create_app() -> Flask:
         runtime.timeout_seconds = max(3, min(runtime.timeout_seconds, 120))
         runtime.retries = max(0, min(runtime.retries, 5))
 
-        job = job_manager.create_job(url_list, check_options, runtime, session_id)
+        try:
+            pagespeed = PageSpeedOptions.from_payload(payload.get("pagespeed"))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        job = job_manager.create_job(url_list, check_options, runtime, session_id, pagespeed=pagespeed)
         return jsonify({"job_id": job.id})
 
     @app.get("/api/job/<job_id>")

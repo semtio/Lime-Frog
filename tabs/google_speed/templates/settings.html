@@ -1,0 +1,76 @@
+      <div class="grid">
+        <div class="field">
+          <label for="{{ speed_prefix }}concurrency">Количество потоков</label>
+          <input type="number" id="{{ speed_prefix }}concurrency" min="1" max="10" value="5" />
+        </div>
+        <div class="field">
+          <label for="{{ speed_prefix }}api-key">API-ключ</label>
+          <input type="password" id="{{ speed_prefix }}api-key" placeholder="AIzaSy..." />
+          <div class="google-speed-key-actions">
+            <button type="button" class="secondary" id="{{ speed_prefix }}validate-key-btn">Проверить ключ</button>
+            <span class="muted" id="{{ speed_prefix }}api-key-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="checks-section">
+        <div class="checks-header">
+          <span>Стратегия проверки</span>
+        </div>
+        <div class="checks">
+          <label class="check-item">
+            <input type="checkbox" id="{{ speed_prefix }}strategy-desktop" checked />
+            <div>
+              <strong>Desktop</strong>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="{{ speed_prefix }}strategy-mobile" checked />
+            <div>
+              <strong>Mobile</strong>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="checks-section">
+        <div class="checks-header">
+          <span>Категории проверки</span>
+        </div>
+        <div class="checks">
+          <label class="check-item">
+            <input type="checkbox" id="{{ speed_prefix }}category-performance" checked />
+            <div>
+              <strong>Performance</strong>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="{{ speed_prefix }}category-accessibility" checked />
+            <div>
+              <strong>Accessibility</strong>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="{{ speed_prefix }}category-best-practices" checked />
+            <div>
+              <strong>Best Practice</strong>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="{{ speed_prefix }}category-seo" checked />
+            <div>
+              <strong>SEO</strong>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="google-speed-api-help">
+        <div class="google-speed-api-help__title">Как получить API-ключ</div>
+        <ol>
+          <li>Перейдите на <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a></li>
+          <li>Создайте проект или используйте существующий</li>
+          <li>Включите <strong>PageSpeed Insights API</strong></li>
+          <li>Создайте API-ключ в разделе «Учетные данные»</li>
+        </ol>
+      </div>

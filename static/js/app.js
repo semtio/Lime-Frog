@@ -197,6 +197,7 @@ function clearAllData() {
     localStorage.removeItem(STORAGE_KEYS.RUNTIME);
     // Очистить форму
     document.getElementById('urls').value = '';
+    window.SeoPageSpeed?.reset();
     setStatus('Данные очищены');
   }
 }
@@ -287,7 +288,12 @@ async function startJob() {
   document.querySelectorAll('input[type="checkbox"][data-option]').forEach(cb => {
     options[cb.dataset.option] = cb.checked;
   });
+  const pagespeed = window.SeoPageSpeed?.readOptions();
+  if (pagespeed?.strategies.length && !pagespeed.categories.length) { setStatus('Выберите хотя бы одну категорию PageSpeed'); return; }
+  if (pagespeed?.strategies.length && !pagespeed.api_key) { setStatus('Укажите API-ключ PageSpeed или снимите обе стратегии'); return; }
+  window.SeoPageSpeed?.save();
   const payload = {
+    pagespeed,
     session_id: sessionId,
     urls,
     options,
@@ -300,6 +306,7 @@ async function startJob() {
   startBtn.disabled = true;
   stopBtn.disabled = false;
   downloadBtn.disabled = true;
+  downloadXlsxBtn.disabled = true;
   setStatus('Запуск...');
   try {
     const res = await fetch('/api/job', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -352,6 +359,8 @@ async function pollStatus() {
       badge.style.display = 'none';
     }
 
+    if (data.pagespeed_total) statusText += ` · SEO: ${data.seo_completed}/${data.url_total} · PageSpeed: ${data.pagespeed_completed}/${data.pagespeed_total}`;
+    if (data.pagespeed_errors) statusText += ` · Ошибок PageSpeed: ${data.pagespeed_errors}`;
     if (error) statusText += `, ошибка: ${error}`;
     setStatus(statusText);
 

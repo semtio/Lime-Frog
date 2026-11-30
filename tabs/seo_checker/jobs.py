@@ -9,6 +9,7 @@ import httpx
 
 from . import checks
 from .config import CheckOptions, RuntimeOptions
+from tabs.google_speed.integration import PageSpeedOptions
 from job_gate import ActiveUserGate
 
 # Импорт из корневого модуля (два уровня вверх)
@@ -27,6 +28,7 @@ class Job:
         runtime: RuntimeOptions,
         owner_session: str,
         on_complete_callback=None,
+        pagespeed: Optional[PageSpeedOptions] = None,
     ):
         self.id = uuid.uuid4().hex
         self.urls = urls
@@ -37,13 +39,19 @@ class Job:
         self.created_at = time.time()
         self.results: List[tuple[int, Dict[str, str]]] = []
         self.error: Optional[str] = None
-        self.total = len(urls)
+        self.pagespeed = pagespeed
+        self.url_total = len(urls)
+        self.seo_completed = 0
+        self.pagespeed_completed = 0
+        self.pagespeed_errors = 0
+        self.total = len(urls) * (1 + (len(pagespeed.strategies) if pagespeed else 0))
         self.completed = 0
         self.queue_position: int = 0  # Позиция в очереди
         self._lock = threading.Lock()
         self._cancel = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self._on_complete = on_complete_callback
+        self.pagespeed_runner = pagespeed.runner(self._cancel) if pagespeed else None
 
     def start(self):
         self._thread = threading.Thread(target=self._run, daemon=True)
@@ -61,7 +69,7 @@ class Job:
 
         # Логируем старт job с параметрами
         enabled_checks = [k for k, v in self.check_options.to_dict().items() if v]
-        job_logger.info(f"Job started: {self.total} URLs")
+        job_logger.info(f"Job started: {self.url_total} URLs")
         job_logger.info(
             f"Runtime options: timeout={self.runtime.timeout_seconds}s, retries={self.runtime.retries}, concurrency={self.runtime.concurrency}"
         )
@@ -92,7 +100,7 @@ class Job:
                     f"Job completed: {self.completed}/{self.total} URLs processed in {duration:.1f}s"
                 )
                 job_logger.info(
-                    f"Summary: {self.completed - error_count} OK, {error_count} errors"
+                    f"Summary: {self.seo_completed - error_count} SEO OK, {error_count} SEO errors; {self.pagespeed_errors} PageSpeed errors"
                 )
         except Exception as exc:  # pragma: no cover - defensive
             self.error = str(exc)
@@ -107,6 +115,7 @@ class Job:
                 self._on_complete(self.id)
 
     async def _run_async(self):
+        self._pagespeed_sem = asyncio.Semaphore(self.pagespeed.concurrency if self.pagespeed else 1)
         limits = httpx.Limits(
             max_keepalive_connections=self.runtime.concurrency,
             max_connections=self.runtime.concurrency * 2,
@@ -145,7 +154,7 @@ class Job:
                 status_code = row.get("Код ответа", "unknown")
                 final_url = row.get("Редирект", url) if row.get("Редирект") else url
                 job_logger.info(
-                    f"[{idx + 1}/{self.total}] {mask_sensitive_url(url)} → {status_code} | "
+                    f"[{idx + 1}/{self.url_total}] {mask_sensitive_url(url)} → {status_code} | "
                     f"{elapsed_ms:.0f}ms | final: {mask_sensitive_url(final_url)[:50]}"
                 )
 
@@ -155,7 +164,7 @@ class Job:
 
                 # Логируем ошибку
                 job_logger.error(
-                    f"[{idx + 1}/{self.total}] {mask_sensitive_url(url)} → ERROR ({error_type}) | "
+                    f"[{idx + 1}/{self.url_total}] {mask_sensitive_url(url)} → ERROR ({error_type}) | "
                     f"{elapsed_ms:.0f}ms | {str(exc)[:100]}"
                 )
 
@@ -164,8 +173,30 @@ class Job:
                 row["Код ответа"] = f"ошибка: {exc}"[:200]
 
             with self._lock:
+                if self.pagespeed:
+                    row.update(self.pagespeed.initial_columns())
                 self.results.append((idx, row))
                 self.completed += 1
+                self.seo_completed += 1
+
+        if self.pagespeed and not self.is_cancelled():
+            await asyncio.gather(*(self._check_pagespeed(url, row, strategy) for strategy in self.pagespeed.strategies))
+
+    async def _check_pagespeed(self, url, row, strategy):
+        async with self._pagespeed_sem:
+            if self.is_cancelled():
+                return
+            normalized = url if url.startswith(('http://', 'https://')) else 'https://' + url
+            try:
+                result = await asyncio.to_thread(self.pagespeed_runner._check_url_with_retries, normalized, strategy)
+            except Exception:
+                result = {'status': 'error', 'error': 'Ошибка запроса PageSpeed', 'scores': {}}
+            with self._lock:
+                row.update(self.pagespeed.result_columns(strategy, result))
+                self.completed += 1
+                self.pagespeed_completed += 1
+                if result.get('status') not in ('success', 'stopped'):
+                    self.pagespeed_errors += 1
 
 
 class JobManager:
@@ -190,6 +221,7 @@ class JobManager:
         check_options: CheckOptions,
         runtime: RuntimeOptions,
         owner_session: str,
+        pagespeed: Optional[PageSpeedOptions] = None,
     ) -> Job:
         job = Job(
             urls,
@@ -197,6 +229,7 @@ class JobManager:
             runtime,
             owner_session,
             on_complete_callback=self._on_job_complete,
+            pagespeed=pagespeed,
         )
         with self._lock:
             self._jobs[job.id] = job
@@ -278,6 +311,8 @@ class JobManager:
         with self._lock:
             if job_id in self._queue:
                 self._queue.remove(job_id)
+                job.status = "stopped"
+                job.queue_position = 0
                 self._update_queue_positions()
             self._process_queue()
 
@@ -292,6 +327,11 @@ class JobManager:
             "completed": job.completed,
             "error": job.error,
             "has_results": bool(job.results),
+            "url_total": job.url_total,
+            "seo_completed": job.seo_completed,
+            "pagespeed_completed": job.pagespeed_completed,
+            "pagespeed_total": job.url_total * (len(job.pagespeed.strategies) if job.pagespeed else 0),
+            "pagespeed_errors": job.pagespeed_errors,
         }
 
     def get_stats(self) -> Dict:
