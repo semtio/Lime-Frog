@@ -1,6 +1,18 @@
 # SEO Checker
 
-Проверка доменов по SEO-критериям. Результаты в CSV.
+Проверка доменов по SEO-критериям. Результаты в CSV, XLSX или JSON через CLI.
+
+## Быстрый доступ к JSON без браузера
+
+Из папки проекта в PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe .\lime_cli.py https://example.com
+.\.venv\Scripts\python.exe .\lime_cli.py --input .\urls.txt
+.\.venv\Scripts\python.exe .\lime_cli.py --input .\urls.txt --json --output .\result.json
+```
+
+По умолчанию CLI выводит JSONL: по одному JSON-объекту на сайт сразу после его проверки. `--json` собирает один JSON-массив, `--full` включает все проверки, `--concurrency 2` задаёт число параллельных сайтов. Быстрый режим пропускает медленные проверки sitemap, robots, 404 и CMS. Веб-сервер запускать не нужно.
 
 ---
 
@@ -20,10 +32,14 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### Шаг 4. Запустите приложение
+### Шаг 4. Запустите приложение из корня проекта
+Установите Node.js (для команды npm), затем выполните:
 ```cmd
-python app.py
+npm start
 ```
+Команда использует Python из `.venv`, если окружение создано, иначе системный Python. Недостающие Python-зависимости устанавливаются автоматически. Сайт запускается на `http://127.0.0.1:5000/`. Логин и пароль не требуются — инструменты доступны сразу.
+
+Также можно запустить напрямую: `python start.py`.
 
 ### Шаг 5. Откройте в браузере
 ```

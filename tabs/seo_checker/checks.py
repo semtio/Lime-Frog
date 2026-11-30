@@ -165,10 +165,12 @@ async def run_all_checks(
             result["Редирект"] = redirect_url
         return result
 
-    # Получить финальный ответ (после всех редиректов) для контента
-    response = await fetch_with_retries(client, normalized_url, runtime)
-    if not response:
-        response = response_no_follow
+    # Без редиректа первый ответ уже содержит контент; повторный запрос не нужен.
+    response = response_no_follow
+    if is_redirect and check_options.follow_redirects_for_checks:
+        response = await fetch_with_retries(client, normalized_url, runtime)
+        if not response:
+            response = response_no_follow
 
     soup = None
     if "text/html" in response.headers.get("content-type", ""):

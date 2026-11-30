@@ -2,7 +2,6 @@ import io
 import logging
 import os
 import platform
-from functools import wraps
 from pathlib import Path
 from typing import Any, Dict
 
@@ -17,7 +16,6 @@ from flask import (
 )
 from jinja2 import ChoiceLoader, FileSystemLoader
 
-from auth import verify_credentials, create_session_token, verify_session_token
 from logging_config import setup_logging, cleanup_old_job_logs, get_job_log_path
 from tabs import get_default_module, get_module, get_registered_modules
 from tabs.seo_checker.config import (
@@ -57,19 +55,8 @@ google_speed_manager = GoogleSpeedJobManager(gate, max_parallel_owner=6)
 
 
 def require_auth(f):
-    """Декоратор для защиты API endpoints - требует валидный токен."""
-
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        # Получаем токен из cookie
-        token = request.cookies.get("auth_token")
-
-        if not token or not verify_session_token(token):
-            return jsonify({"error": "Unauthorized", "auth_required": True}), 401
-
-        return f(*args, **kwargs)
-
-    return decorated_function
+    """Compatibility hook: all tools are available without credentials."""
+    return f
 
 
 def create_app() -> Flask:
@@ -122,39 +109,12 @@ def create_app() -> Flask:
     # ==================== Auth API ====================
     @app.post("/api/auth/login")
     def auth_login():
-        """Аутентификация пользователя."""
-        payload = request.get_json(force=True, silent=True) or {}
-        username = payload.get("username", "").strip()
-        password = payload.get("password", "").strip()
-
-        if not username or not password:
-            return jsonify({"error": "Username and password required"}), 400
-
-        # Проверка учетных данных
-        if verify_credentials(username, password):
-            token = create_session_token()
-            response = jsonify({"success": True, "token": token})
-            # Устанавливаем cookie с токеном (30 дней)
-            response.set_cookie(
-                "auth_token",
-                token,
-                max_age=30 * 24 * 60 * 60,  # 30 дней
-                httponly=True,
-                samesite="Lax",
-            )
-            return response
-        else:
-            return jsonify({"error": "Invalid credentials"}), 401
+        """Credential-free access (kept for existing clients)."""
+        return jsonify({"success": True, "authenticated": True})
 
     @app.post("/api/auth/verify")
     def auth_verify():
-        """Проверка валидности токена."""
-        token = request.cookies.get("auth_token")
-
-        if token and verify_session_token(token):
-            return jsonify({"authenticated": True})
-        else:
-            return jsonify({"authenticated": False}), 401
+        return jsonify({"authenticated": True})
 
     @app.post("/api/auth/logout")
     def auth_logout():
@@ -168,7 +128,7 @@ def create_app() -> Flask:
     @require_auth
     def create_job():
         payload: Dict[str, Any] = request.get_json(force=True, silent=True) or {}
-        session_id = payload.get("session_id") or request.cookies.get("auth_token")
+        session_id = payload.get("session_id") or "local-user"
         raw_urls = payload.get("urls", "")
         url_list = [line.strip() for line in str(raw_urls).splitlines() if line.strip()]
         if not url_list:
@@ -350,7 +310,7 @@ def create_app() -> Flask:
     @require_auth
     def create_google_speed_job():
         payload: Dict[str, Any] = request.get_json(force=True, silent=True) or {}
-        session_id = payload.get("session_id") or request.cookies.get("auth_token")
+        session_id = payload.get("session_id") or "local-user"
 
         raw_urls = payload.get("urls", "")
         url_list = [line.strip() for line in str(raw_urls).splitlines() if line.strip()]

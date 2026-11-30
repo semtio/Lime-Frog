@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ page_title }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
   <link rel="stylesheet" href="/google-speed/static/css/google_speed.css" />
 </head>
 
@@ -47,7 +46,6 @@
     {% include 'google_speed/templates/view.html' %}
   </div>
 
-  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
   <script src="/google-speed/static/js/google_speed.js"></script>
   <script src="/google-speed/static/js/seo_pagespeed.js"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>

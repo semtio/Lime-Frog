@@ -39,7 +39,7 @@ def main():
         if len(sys.argv) > 1
         else int((os.environ.get("PORT") or "5000"))
     )
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=port, debug=False)
 
 
 if __name__ == "__main__":
