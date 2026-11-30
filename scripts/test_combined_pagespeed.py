@@ -21,7 +21,7 @@ def options(strategies=None, categories=None, concurrency=2):
         'api_key': 'private-test-key', 'concurrency': concurrency})
 
 
-async def seo(url, *_args):
+async def seo(url, *_args, **_kwargs):
     return {'URL': url, 'Title': 'Title for ' + url, 'Кол-во H1': '1'}
 
 
@@ -37,7 +37,9 @@ class CombinedTests(unittest.TestCase):
         with patch('tabs.seo_checker.jobs.checks.run_all_checks', side_effect=seo), patch.object(GoogleSpeedJob, '_check_url_with_retries', speed):
             asyncio.run(job._run_async())
         self.assertEqual((job.completed, job.total, job.seo_completed, job.pagespeed_completed), (6, 6, 2, 4))
-        rows = [row for _, row in sorted(job.results)]
+        manager = JobManager(ActiveUserGate())
+        manager._jobs[job.id] = job
+        rows = manager.results(job.id)
         self.assertEqual([row['PSI Mobile Performance'] for row in rows], [11, 61])
         self.assertEqual([row['PSI Desktop Performance'] for row in rows], [12, 62])
         workbook = load_workbook(io.BytesIO(rows_to_xlsx_bytes(rows)), data_only=True)
@@ -47,6 +49,23 @@ class CombinedTests(unittest.TestCase):
         self.assertEqual(values[1][headers.index('PSI Mobile Accessibility')], 0)
         self.assertEqual(values[2][headers.index('PSI Desktop Performance')], 62)
         self.assertNotIn('private-test-key', str(values))
+
+    def test_column_order_and_image_formats_keep_pagespeed_scores(self):
+        from tabs.seo_checker.checkers.seo.images import IMAGE_FORMATS
+        job = self.job(options(['mobile'], ['seo']), ['example.com'])
+        job.check_options.column_order = ['check_titles', 'check_status_codes']
+        job.check_options.check_image_formats = True
+        image_format = IMAGE_FORMATS[0]
+        job.results = [(0, {'URL': 'example.com', 'Title': 'A title', 'Код ответа': '200',
+                           f'{image_format}: количество': '1',
+                           f'{image_format}: ссылки на изображения': 'https://example.com/image',
+                           'PSI Mobile SEO': 99, 'PSI Mobile Status': 'success', 'PSI Mobile Error': ''})]
+        manager = JobManager(ActiveUserGate())
+        manager._jobs[job.id] = job
+        row = manager.results(job.id)[0]
+        self.assertLess(list(row).index('Title'), list(row).index('Код ответа'))
+        self.assertEqual(row[f'{image_format}: количество'], '1')
+        self.assertEqual(row['PSI Mobile SEO'], 99)
 
     def test_seo_only_does_not_call_pagespeed(self):
         job = self.job()

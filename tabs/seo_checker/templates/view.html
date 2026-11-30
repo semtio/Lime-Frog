@@ -1,3 +1,5 @@
+<link rel="stylesheet" href="/seo-checker/static/css/column_order.css" />
+<script defer src="/seo-checker/static/js/column_order.js"></script>
 <div class="tool-view {% if selected_tool == 'seo_checker' %}active{% endif %}" data-tool-view="seo_checker">
   <div class="tool-description">Вставьте домены (по одному в строке), выберите проверки и запустите</div>
   <div class="panel">
@@ -23,12 +25,13 @@
   <button class="settings-toggle" id="toggle-settings">⚙️ Настройки</button>
   <div class="settings" id="settings">
     {% include 'partials/runtime_settings.html' %}
-    {% include 'partials/main_checks.html' %}
+    {% include 'seo_checker/templates/main_checks.html' %}
     {% include 'partials/heading_checks.html' %}
-    {% include 'partials/html_structure_checks.html' %}
+    {% include 'seo_checker/templates/html_structure_checks.html' %}
     <section class="checks-section" id="seo-pagespeed-settings"><div class="checks-header"><span>Google PageSpeed Insights</span></div><p class="muted">Используется общий список доменов и кнопки Старт / Стоп. Снимите обе стратегии, чтобы выполнить только SEO-проверку.</p>
     {% with speed_prefix='seo-psi-' %}{% include 'google_speed/templates/settings.html' %}{% endwith %}
     </section>
+
   </div>
   </div>
 </div>
