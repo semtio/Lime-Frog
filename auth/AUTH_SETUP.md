@@ -83,7 +83,6 @@ python start.py
 ### Публичные endpoint'ы (без авторизации)
 
 - `GET /` - главная страница (HTML)
-- `GET /ssh-tools` - страница SSH Tools (HTML)
 - `POST /api/auth/login` - вход в систему
 - `POST /api/auth/verify` - проверка токена
 - `POST /api/auth/logout` - выход

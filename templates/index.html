@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
   <link rel="stylesheet" href="/google-speed/static/css/google_speed.css" />
-  <link rel="stylesheet" href="/ssh-tools/static/css/ssh_tools.css" />
 </head>
 
 <body data-default-tool="{{ selected_tool }}">
@@ -46,92 +45,9 @@
   <div class="container">
     {% include 'seo_checker/templates/view.html' %}
     {% include 'google_speed/templates/view.html' %}
-    {% include 'magic_links/templates/view.html' %}
-    {% include 'ssh_tools/templates/view.html' %}
-  </div>
-
-  <div id="ssh-modal-overlay" class="ssh-modal-overlay hidden">
-    <div class="ssh-modal">
-      <h3>Добавить сервер</h3>
-      <form id="ssh-modal-form">
-        <div class="field">
-          <label for="ssh-name">Название</label>
-          <input id="ssh-name" name="name" type="text" placeholder="Production" required />
-        </div>
-        <div class="field">
-          <label for="ssh-host">IP или домен</label>
-          <input id="ssh-host" name="host" type="text" placeholder="192.168.1.10" required />
-        </div>
-        <div class="field">
-          <label for="ssh-port">Порт</label>
-          <input id="ssh-port" name="port" type="number" value="22" min="1" max="65535" />
-        </div>
-        <div class="field">
-          <label for="ssh-username">Логин</label>
-          <input id="ssh-username" name="username" type="text" placeholder="root" required />
-        </div>
-        <div class="field">
-          <label for="ssh-password">Пароль</label>
-          <input id="ssh-password" name="password" type="password" placeholder="••••••" required />
-        </div>
-        <div class="ssh-modal-actions">
-          <button class="secondary" id="ssh-modal-close" type="button">Отмена</button>
-          <button class="primary" type="submit">Сохранить</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Модальное окно аутентификации -->
-  <div id="auth-overlay" class="auth-overlay hidden">
-    <div class="auth-modal">
-      <div class="auth-modal-header">
-        <h1 class="auth-modal-title">🔐 Вход в систему</h1>
-        <p class="auth-modal-subtitle">Lime-Frog SEO & SSH Tools</p>
-      </div>
-
-      <form id="auth-form" class="auth-form" method="post" action="">
-        <div class="auth-field">
-          <label for="auth-username">Логин</label>
-          <input
-            type="text"
-            id="auth-username"
-            name="username"
-            autocomplete="username"
-            placeholder="Введите логин"
-            required
-          />
-        </div>
-
-        <div class="auth-field">
-          <label for="auth-password">Пароль</label>
-          <input
-            type="password"
-            id="auth-password"
-            name="password"
-            autocomplete="current-password"
-            placeholder="Введите пароль"
-            required
-          />
-        </div>
-
-        <div id="auth-error" class="auth-error"></div>
-
-        <button type="submit" id="auth-submit" class="auth-submit">
-          Войти
-        </button>
-      </form>
-
-      <div class="auth-footer">
-        <span class="auth-footer-icon">🛡️</span>
-        Защищенное соединение
-      </div>
-    </div>
   </div>
 
   <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
-  <script src="/ssh-tools/static/js/ssh_tools.js"></script>
-  <script src="/ssh-tools/static/js/replace_tool.js"></script>
   <script src="/google-speed/static/js/google_speed.js"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>

@@ -131,7 +131,6 @@ tabs/new_tool/
 - JS id префиксы:
 	- SEO: `#...` исторические
 	- Google Speed: `gs-`
-	- Magic Links: `magic-links-` / `ml-`
 - localStorage key: `<module>-<scope>` (пример: `google-speed-job-id`).
 
 ---
