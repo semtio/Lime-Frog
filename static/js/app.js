@@ -2,6 +2,7 @@ const startBtn = document.getElementById('start-btn');
 const stopBtn = document.getElementById('stop-btn');
 const downloadBtn = document.getElementById('download-btn');
 const downloadXlsxBtn = document.getElementById('download-xlsx-btn');
+const downloadJsonBtn = document.getElementById('download-json-btn');
 const headingDownloadBtn = document.getElementById('heading-download-btn');
 const clearBtn = document.getElementById('clear-btn');
 const statusEl = document.getElementById('status');
@@ -310,6 +311,7 @@ async function startJob() {
   stopBtn.disabled = false;
   downloadBtn.disabled = true;
   downloadXlsxBtn.disabled = true;
+  downloadJsonBtn.disabled = true;
   setStatus('Запуск...');
   try {
     const res = await fetch('/api/job', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -340,6 +342,8 @@ async function pollStatus() {
       startBtn.disabled = false;
       stopBtn.disabled = true;
       downloadBtn.disabled = true;
+      downloadXlsxBtn.disabled = true;
+      downloadJsonBtn.disabled = true;
       return;
     }
     const data = await res.json();
@@ -373,6 +377,7 @@ async function pollStatus() {
       startBtn.disabled = false;
       downloadBtn.disabled = !data.has_results;
       downloadXlsxBtn.disabled = !data.has_results;
+      downloadJsonBtn.disabled = !data.has_results;
       if (headingDownloadBtn) headingDownloadBtn.disabled = !data.has_results;
       if (!data.has_results) localStorage.removeItem('seo-job-id');
     }
@@ -459,6 +464,11 @@ startBtn.addEventListener('click', startJob);
 stopBtn.addEventListener('click', stopJob);
 downloadBtn.addEventListener('click', downloadCsv);
 downloadXlsxBtn.addEventListener('click', downloadXlsx);
+downloadJsonBtn.addEventListener('click', () => {
+  if (!jobId) return;
+  const name = document.getElementById('filename').value.trim();
+  window.location.href = `/api/job/${jobId}/download-json?filename=${encodeURIComponent(name)}`;
+});
 if (headingDownloadBtn) headingDownloadBtn.addEventListener('click', downloadHeadingsXlsx);
 clearBtn.addEventListener('click', clearAllData);
 

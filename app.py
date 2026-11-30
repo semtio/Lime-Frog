@@ -1,4 +1,5 @@
 import io
+import json
 import logging
 import os
 import platform
@@ -246,6 +247,19 @@ def create_app() -> Flask:
             download_name=filename,
             mimetype="text/csv; charset=utf-8",
         )
+
+    @app.get("/api/job/<job_id>/download-json")
+    @require_auth
+    def download_json(job_id: str):
+        results = job_manager.results(job_id)
+        if results is None:
+            return jsonify({"error": "not found"}), 404
+        custom_name = request.args.get("filename", "").strip()
+        safe_name = "".join(c for c in custom_name if c.isalnum() or c in ("-", "_", " ")).strip()
+        filename = f"{safe_name or 'seo-check-' + job_id}.json"
+        data = json.dumps(results, ensure_ascii=False, indent=2).encode("utf-8")
+        return send_file(io.BytesIO(data), as_attachment=True,
+                         download_name=filename, mimetype="application/json")
 
     @app.get("/api/job/<job_id>/download-xlsx")
     @require_auth
