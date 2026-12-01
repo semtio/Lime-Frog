@@ -70,6 +70,9 @@ def create_app() -> Flask:
     cleanup_old_job_logs()
 
     app = Flask(__name__)
+    if os.name == "nt":
+        app.config["TEMPLATES_AUTO_RELOAD"] = True
+
     tabs_root = Path(app.root_path) / "tabs"
     app.jinja_loader = ChoiceLoader(
         [
