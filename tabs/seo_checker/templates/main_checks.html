@@ -6,8 +6,6 @@
       <button type="button" class="seo-reset-order" id="seo-reset-column-order">Сбросить порядок</button>
     </div>
   </div>
-  <p class="seo-order-help">Перетаскивайте карточки за ⋮⋮. Порядок идёт по строкам: слева направо, затем вниз. Связанные колонки перемещаются вместе.</p>
-  <div class="seo-fixed-column"><strong>A · URL</strong><span>Всегда первая колонка</span></div>
   <div class="checks main-checks seo-sort-list" id="seo-column-order" role="list" aria-label="Порядок групп колонок">
     {% for key, columns in seo_column_groups.items() if key != 'headings' %}
     <div class="seo-sort-card" data-column-group="{{ key }}" role="listitem">
@@ -20,6 +18,4 @@
     {% endfor %}
     <label class="check-item seo-behavior-option"><input type="checkbox" data-option="follow_redirects_for_checks" {% if checks.follow_redirects_for_checks %}checked{% endif %} /><span>{{ labels.follow_redirects_for_checks }}</span></label>
   </div>
-  <p class="seo-order-help">Номера обозначают группы. Новый порядок применяется к следующему запуску.</p>
-  <div class="seo-sort-status" id="seo-sort-status" role="status" aria-live="polite"></div>
 </div>

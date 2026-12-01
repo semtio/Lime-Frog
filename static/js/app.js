@@ -5,7 +5,6 @@ const downloadXlsxBtn = document.getElementById('download-xlsx-btn');
 const downloadJsonBtn = document.getElementById('download-json-btn');
 const headingDownloadBtn = document.getElementById('heading-download-btn');
 const clearBtn = document.getElementById('clear-btn');
-const statusEl = document.getElementById('status');
 const progressFill = document.getElementById('progress-fill');
 const resourceEl = document.getElementById('resource');
 const badge = document.getElementById('job-badge');
@@ -201,7 +200,7 @@ function clearAllData() {
     // Очистить форму
     document.getElementById('urls').value = '';
     window.SeoPageSpeed?.reset();
-    setStatus('Данные очищены');
+
   }
 }
 
@@ -245,13 +244,6 @@ if (toolSelect) {
     setActiveTool(event.target.value, true);
   });
 }
-
-const setStatus = (text) => statusEl.textContent = text;
-const setProgress = (completed, total) => {
-  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-  progressFill.style.width = pct + '%';
-  statusEl.textContent = total ? `Обработано ${completed} из ${total} (${pct}%)` : 'Готово';
-};
 
 toggleSettings.addEventListener('click', () => {
   settingsBlock.classList.toggle('open');
@@ -307,13 +299,13 @@ document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
 
 async function startJob() {
   const urls = document.getElementById('urls').value.trim();
-  if (!urls) { setStatus('Добавьте хотя бы один домен'); return; }
+  if (!urls) { window.alert('Добавьте хотя бы один домен'); return; }
   // Сохранить данные перед запуском
   saveAllData();
   const options = readCheckOptions();
   const pagespeed = window.SeoPageSpeed?.readOptions();
-  if (pagespeed?.strategies.length && !pagespeed.categories.length) { setStatus('Выберите хотя бы одну категорию PageSpeed'); return; }
-  if (pagespeed?.strategies.length && !pagespeed.api_key) { setStatus('Укажите API-ключ PageSpeed или снимите обе стратегии'); return; }
+  if (pagespeed?.strategies.length && !pagespeed.categories.length) { window.alert('Выберите хотя бы одну категорию PageSpeed'); return; }
+  if (pagespeed?.strategies.length && !pagespeed.api_key) { window.alert('Укажите API-ключ PageSpeed или отключите PageSpeed'); return; }
   window.SeoPageSpeed?.save();
   const payload = {
     pagespeed,
@@ -332,7 +324,7 @@ async function startJob() {
   downloadBtn.disabled = true;
   downloadXlsxBtn.disabled = true;
   downloadJsonBtn.disabled = true;
-  setStatus('Запуск...');
+
   try {
     const res = await fetch('/api/job', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const data = await res.json();
@@ -342,7 +334,7 @@ async function startJob() {
     badge.style.display = 'inline-flex';
     pollStatus();
   } catch (err) {
-    setStatus(err.message);
+    window.alert(err.message);
     startBtn.disabled = false;
     stopBtn.disabled = true;
   }
@@ -358,7 +350,7 @@ async function pollStatus() {
       localStorage.removeItem('seo-job-id');
       jobId = null;
       badge.style.display = 'none';
-      setStatus('Задача не найдена');
+
       startBtn.disabled = false;
       stopBtn.disabled = true;
       downloadBtn.disabled = true;
@@ -372,24 +364,21 @@ async function pollStatus() {
     progressFill.style.width = pct + '%';
 
     // Отобразить позицию в очереди
-    let statusText = '';
     if (status === 'queued' && queue_position > 0) {
-      statusText = `В очереди: позиция ${queue_position}`;
+
       badge.style.display = 'inline-flex';
       badge.textContent = `В очереди #${queue_position}`;
     } else if (status === 'running') {
-      statusText = `Статус: выполняется. ${completed}/${total}`;
+
       badge.style.display = 'inline-flex';
       badge.textContent = 'Задача активна';
     } else {
-      statusText = `Статус: ${status}. Выполнено ${completed}/${total}`;
+
       badge.style.display = 'none';
     }
 
-    if (data.pagespeed_total) statusText += ` · SEO: ${data.seo_completed}/${data.url_total} · PageSpeed: ${data.pagespeed_completed}/${data.pagespeed_total}`;
-    if (data.pagespeed_errors) statusText += ` · Ошибок PageSpeed: ${data.pagespeed_errors}`;
-    if (error) statusText += `, ошибка: ${error}`;
-    setStatus(statusText);
+
+    if (status === 'error' && error) window.alert(error);
 
     stopBtn.disabled = status !== 'running' && status !== 'queued';
     if (status === 'completed' || status === 'stopped' || status === 'error') {
@@ -409,7 +398,7 @@ async function pollStatus() {
 async function stopJob() {
   if (!jobId) return;
   await fetch(`/api/job/${jobId}/stop`, { method: 'POST' });
-  setStatus('Остановка...');
+
 }
 
 async function downloadCsv() {

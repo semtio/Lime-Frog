@@ -4,7 +4,6 @@
   const storageKey = 'seo-column-order-v1';
   const cards = () => [...list.querySelectorAll('[data-column-group]')];
   const defaults = cards().map(card => card.dataset.columnGroup);
-  const status = document.getElementById('seo-sort-status');
   const settings = document.getElementById('settings');
   let dragged = null;
   let dropTarget = null;
@@ -29,7 +28,7 @@
   }
   function save() {
     try { localStorage.setItem(storageKey, JSON.stringify(order())); }
-    catch (error) { status.textContent = 'Порядок изменён. Браузер не разрешил сохранить его между посещениями.'; }
+    catch (error) { console.warn('Не удалось сохранить порядок колонок:', error); }
     refresh();
   }
   function restore(keys) {
@@ -80,7 +79,6 @@
       const current = cards();
       list.insertBefore(dragged, current.indexOf(dragged) < current.indexOf(dropTarget) ? dropTarget.nextElementSibling : dropTarget);
       save();
-      status.textContent = 'Порядок сохранён';
     }
     cards().forEach(card => card.classList.remove('is-dragging', 'is-drop-target'));
     dragged = null;
@@ -96,7 +94,7 @@
     if (event.target.closest('.toggle-all-btn')) refresh();
   });
   document.getElementById('seo-reset-column-order').addEventListener('click', () => {
-    restore(defaults); save(); status.textContent = 'Порядок по умолчанию восстановлен';
+    restore(defaults); save();
   });
   document.addEventListener('seo-settings-cleared', () => {
     restore(defaults);
