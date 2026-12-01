@@ -205,9 +205,32 @@ function clearAllData() {
   }
 }
 
+function initHeadingToggle() {
+  const toggle = document.getElementById('seo-headings-enabled');
+  const controls = document.getElementById('seo-heading-controls');
+  const all = document.querySelector('#seo-heading-settings .toggle-all-btn');
+  const key = 'seo-headings-enabled';
+  toggle.checked = localStorage.getItem(key) !== 'false';
+  function update() { controls.disabled = !toggle.checked; all.disabled = !toggle.checked; }
+  toggle.addEventListener('change', () => { update(); localStorage.setItem(key, String(toggle.checked)); });
+  document.addEventListener('seo-settings-cleared', () => {
+    toggle.checked = true; update(); localStorage.removeItem(key);
+    settingsBlock.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  update();
+}
+function readCheckOptions() {
+  const options = {}, headingsEnabled = document.getElementById('seo-headings-enabled').checked;
+  document.querySelectorAll('input[type="checkbox"][data-option]').forEach(cb => {
+    options[cb.dataset.option] = cb.checked && (headingsEnabled || !cb.dataset.option.startsWith('collect_h'));
+  });
+  return options;
+}
+
 // ========== Инициализация ==========
 initThemePicker();
 loadAllData();
+initHeadingToggle();
 updateToggleButtons();
 
 if (toolSelect) {
@@ -287,10 +310,7 @@ async function startJob() {
   if (!urls) { setStatus('Добавьте хотя бы один домен'); return; }
   // Сохранить данные перед запуском
   saveAllData();
-  const options = {};
-  document.querySelectorAll('input[type="checkbox"][data-option]').forEach(cb => {
-    options[cb.dataset.option] = cb.checked;
-  });
+  const options = readCheckOptions();
   const pagespeed = window.SeoPageSpeed?.readOptions();
   if (pagespeed?.strategies.length && !pagespeed.categories.length) { setStatus('Выберите хотя бы одну категорию PageSpeed'); return; }
   if (pagespeed?.strategies.length && !pagespeed.api_key) { setStatus('Укажите API-ключ PageSpeed или снимите обе стратегии'); return; }

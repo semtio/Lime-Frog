@@ -29,7 +29,7 @@
   #settings .seo-order-section .checks-header { align-items: flex-start; flex-direction: column; }
 }
 
-#seo-pagespeed-settings > .checks-header { display: flex; justify-content: space-between; gap: 12px; }
+#seo-pagespeed-settings > .checks-header, #seo-heading-settings > .checks-header { display: flex; justify-content: space-between; gap: 12px; }
 .seo-pagespeed-toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
-#seo-psi-controls { border: 0; padding: 0; margin: 0; min-width: 0; }
-#seo-psi-controls:disabled { opacity: .5; }
+#seo-psi-controls, #seo-heading-controls { border: 0; padding: 0; margin: 0; min-width: 0; }
+#seo-psi-controls:disabled, #seo-heading-controls:disabled { opacity: .5; }

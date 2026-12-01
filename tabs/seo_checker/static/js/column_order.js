@@ -15,7 +15,7 @@
     for (let n = index; n > 0; n = Math.floor((n - 1) / 26)) value = String.fromCharCode(65 + (n - 1) % 26) + value;
     return value;
   };
-  const checked = key => Boolean(settings.querySelector(`input[data-option="${key}"]`)?.checked);
+  const checked = key => Boolean(settings.querySelector(`input[data-option="${key}"]`)?.checked && (!key.startsWith('collect_h') || document.getElementById('seo-headings-enabled').checked));
   const order = () => {
     const keys = cards().map(card => card.dataset.columnGroup);
     // Heading collection remains in its separate settings block.

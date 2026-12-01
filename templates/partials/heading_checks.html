@@ -1,10 +1,12 @@
-<div class="checks-section">
+<div class="checks-section" id="seo-heading-settings">
   <div class="checks-header">
     <span>📊 Сбор заголовков</span>
     <div class="checks-buttons">
       <button type="button" class="toggle-all-btn" data-group="heading-checks">Выбрать всё</button>
+      <label class="seo-pagespeed-toggle"><input type="checkbox" id="seo-headings-enabled" checked /> Включить</label>
     </div>
   </div>
+  <fieldset id="seo-heading-controls">
   <div class="checks heading-checks">
     {% for key, checked in checks.items() %}
     {% if key.startswith('collect_') %}
@@ -18,4 +20,5 @@
   <div class="checks-footer">
     <button type="button" class="heading-download-btn" id="heading-download-btn" disabled>Скачать XLS</button>
   </div>
+  </fieldset>
 </div>
