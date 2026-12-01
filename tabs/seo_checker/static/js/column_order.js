@@ -10,11 +10,6 @@
   let dropTarget = null;
   let pointerStart = null;
 
-  const letter = index => {
-    let value = '';
-    for (let n = index; n > 0; n = Math.floor((n - 1) / 26)) value = String.fromCharCode(65 + (n - 1) % 26) + value;
-    return value;
-  };
   const checked = key => Boolean(settings.querySelector(`input[data-option="${key}"]`)?.checked && (!key.startsWith('collect_h') || document.getElementById('seo-headings-enabled').checked));
   const order = () => {
     const keys = cards().map(card => card.dataset.columnGroup);
@@ -26,33 +21,9 @@
   window.seoColumnOrder = order;
 
   function refresh() {
-    let column = 2;
-    const headingCount = [1, 2, 3, 4, 5, 6].filter(n => checked(`collect_h${n}`)).length;
-    let afterAlts = false;
-    const current = cards();
-    current.forEach((card, index) => {
-      const key = card.dataset.columnGroup;
-      let columns = JSON.parse(card.dataset.columns);
-      const enabled = checked(key);
-      card.classList.toggle('is-disabled', !enabled);
+    cards().forEach((card, index) => {
+      card.classList.toggle('is-disabled', !checked(card.dataset.columnGroup));
       card.querySelector('.seo-order-number').textContent = index + 1;
-      card.querySelector('[data-move="-1"]').disabled = index === 0;
-      card.querySelector('[data-move="1"]').disabled = index === current.length - 1;
-      const position = card.querySelector('.seo-column-position');
-      if (!enabled) {
-        position.textContent = 'Не выводится';
-        if (key === 'check_h1') column += headingCount;
-        return;
-      }
-      const start = letter(column);
-      const end = letter(column + columns.length - 1);
-      position.textContent = afterAlts ? 'Позиция зависит от количества Alt перед этой группой' : `Колонки ${start}${start === end ? '' : '–' + end}`;
-      if (key === 'check_images') {
-        position.textContent += ' + Alt-1, Alt-2, …';
-        afterAlts = true;
-      }
-      column += columns.length;
-      if (key === 'check_h1') column += headingCount;
     });
     document.getElementById('seo-structure-disabled').hidden = checked('check_html_structure');
   }
@@ -77,26 +48,12 @@
 
   list.addEventListener('click', event => {
     const card = event.target.closest('[data-column-group]');
-    // Native labels already toggle their input. Movement controls stay separate.
+    // Native labels already toggle their input. The drag handle stays separate.
     if (!card || event.target.closest('button, input, label, a')) return;
     const checkbox = card.querySelector('input[type="checkbox"]');
     if (checkbox && !checkbox.disabled) checkbox.click();
   });
 
-  list.addEventListener('click', event => {
-    const button = event.target.closest('[data-move]');
-    if (!button) return;
-    const card = button.closest('[data-column-group]');
-    const current = cards();
-    const index = current.indexOf(card);
-    const direction = Number(button.dataset.move);
-    const target = current[index + direction];
-    if (!target) return;
-    list.insertBefore(card, direction < 0 ? target : target.nextElementSibling);
-    save();
-    status.textContent = `Группа перемещена на позицию ${index + direction + 1}`;
-    card.querySelector(`[data-move="${direction}"]`).focus();
-  });
   list.addEventListener('dragstart', event => event.preventDefault());
   list.addEventListener('pointerdown', event => {
     const handle = event.target.closest('.seo-drag-handle');
